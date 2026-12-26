@@ -22,6 +22,11 @@ import { LANG, setLang, tr, translatePage, trServer } from './langue.js';
 
 translatePage();
 
+// Écran d'ouverture : il part à la fin de son animation, ou dès qu'on le touche.
+const intro = document.getElementById('intro');
+intro.onclick = () => intro.remove();
+Promise.allSettled(intro.getAnimations().map((a) => a.finished)).then(() => intro.remove());
+
 const $ = (id) => document.getElementById(id);
 const base = (p) => p.split('/').pop();
 const parent = (p) => p.split('/').slice(0, -1).join('/');
