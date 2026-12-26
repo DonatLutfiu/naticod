@@ -34,7 +34,7 @@
       <button id="toggle-chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11h-8l-5 4v-4H4z"/></svg>Claude</button>
       <button id="toggle-term"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM7 9l3 3-3 3M12.5 15H17"/></svg>Terminal</button>
       <button id="toggle-preview"><svg viewBox="0 0 24 24"><path d="M2 12s4-6.5 10-6.5S22 12 22 12s-4 6.5-10 6.5S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>Aperçu</button>
-      <button id="account"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20.5c.8-3.6 4-5.5 8-5.5s7.2 1.9 8 5.5"/></svg>Compte</button>
+      <button id="account"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM8 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>Réglages</button>
     </nav>
     <aside id="side">
       <div id="git-view" hidden></div>
@@ -109,6 +109,55 @@
 <dialog id="dialog"><form method="dialog">
   <h2></h2><p></p><input autocapitalize="off" autocorrect="off" spellcheck="false"><div class="actions"></div>
 </form></dialog>
+<dialog id="settings" aria-labelledby="settings-title">
+  <header><h2 id="settings-title">Réglages</h2><button id="settings-close" class="icon" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <nav role="tablist" aria-label="Réglages"><button role="tab" id="tab-claude" data-tab="claude" aria-controls="pane-claude"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z"/></svg><span>Claude</span></button><button role="tab" id="tab-machines" data-tab="machines" aria-controls="pane-machines"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v7H4zM4 13h16v7H4zM7.5 7.5h.01M7.5 16.5h.01"/></svg><span>Machines</span></button><button role="tab" id="tab-affichage" data-tab="affichage" aria-controls="pane-affichage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18L8 6l5 12M4.7 14h6.6M14 18l3-7.5 3 7.5M15 15.5h4"/></svg><span>Affichage</span></button><button role="tab" id="tab-appareil" data-tab="appareil" aria-controls="pane-appareil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM10.5 18h3"/></svg><span>Cet appareil</span></button></nav>
+  <div id="settings-body">
+    <section role="tabpanel" id="pane-claude" data-pane="claude" aria-labelledby="tab-claude" hidden>
+      <h3>Compte Claude</h3>
+      <div class="card" id="claude-card"><i></i><div><strong></strong><small></small></div></div>
+      <div class="buttons"><button id="claude-login"></button><button id="claude-logout">Déconnecter</button></div>
+      <p>C’est le compte de Claude Code sur cette machine. Il sert aussi dans VS Code et dans son terminal.</p>
+    </section>
+    <section role="tabpanel" id="pane-machines" data-pane="machines" aria-labelledby="tab-machines" hidden>
+      <h3>Mes machines</h3>
+      <ul id="machine-list"></ul>
+      <p>Chaque machine garde ses propres projets, son mot de passe Naticod et son compte Claude.</p>
+      <h3>Passer sur un serveur (VPS)</h3>
+      <p>Il reste disponible même quand ton ordinateur est éteint. C’est une location payante chez un hébergeur.</p>
+      <button id="vps-show" aria-controls="vps-guide">Voir les étapes</button>
+      <ol id="vps-guide" hidden>
+        <li><strong>Prépare le serveur</strong><span>Loue un VPS sous Ubuntu ou Debian, avec au moins 4 Go de mémoire.</span></li>
+        <li><strong>Installe Naticod dessus</strong><span>Connecte-toi au serveur avec un compte normal, pas « root ». Tu peux le faire depuis le Terminal de Naticod. Puis lance :</span><div class="command"><code id="vps-command"></code><button id="vps-copy">Copier</button></div></li>
+        <li><strong>Accepte Tailscale</strong><span>L’installation te le propose. Prends le même compte Tailscale que sur cet appareil.</span></li>
+        <li><strong>Ajoute son adresse ici</strong><span>L’adresse et le mot de passe s’affichent à la fin de l’installation. Remplis le formulaire plus bas, puis touche Ouvrir.</span></li>
+        <li><strong>Récupère tes projets</strong><span>Envoie chaque projet sur GitHub depuis cette machine, puis demande à Claude de le récupérer sur le serveur. Les fichiers que Git ignore, comme .env, sont à recopier à la main.</span></li>
+      </ol>
+      <h3>Ajouter une machine</h3>
+      <form id="machine-form" novalidate>
+        <label>Nom<input id="machine-name" maxlength="40" autocomplete="off" placeholder="Mon serveur"></label>
+        <label>Adresse<input id="machine-url" inputmode="url" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="ma-machine.exemple.ts.net" aria-describedby="machine-error"></label>
+        <button>Ajouter</button>
+        <p id="machine-error" role="alert"></p>
+      </form>
+    </section>
+    <section role="tabpanel" id="pane-affichage" data-pane="affichage" aria-labelledby="tab-affichage" hidden>
+      <h3>Langue</h3>
+      <div class="choice"><button data-lang="fr" lang="fr">Français</button><button data-lang="en" lang="en">English</button></div>
+      <h3>Taille du texte</h3>
+      <div class="line" data-size="code"><span>Code</span><div class="stepper"><button aria-label="Réduire le texte">A−</button><output></output><button aria-label="Agrandir le texte">A+</button></div></div><div class="line" data-size="chat"><span>Chat avec Claude</span><div class="stepper"><button aria-label="Réduire le texte">A−</button><output></output><button aria-label="Agrandir le texte">A+</button></div></div><div class="line" data-size="term"><span>Terminal de Claude</span><div class="stepper"><button aria-label="Réduire le texte">A−</button><output></output><button aria-label="Agrandir le texte">A+</button></div></div>
+    </section>
+    <section role="tabpanel" id="pane-appareil" data-pane="appareil" aria-labelledby="tab-appareil" hidden>
+      <div id="device-install"><h3>Écran d’accueil</h3>
+      <p>Naticod s’ouvre en plein écran, avec sa propre icône.</p><button>Voir comment faire</button></div>
+      <h3>Connexion à Naticod</h3>
+      <p>Il faudra ton mot de passe Naticod pour revenir. Claude et tes projets ne changent pas.</p>
+      <div class="buttons"><button id="leave">Quitter sur cet appareil</button><button id="leave-all">Quitter sur tous mes appareils</button></div>
+      <h3>Mot de passe oublié ?</h3>
+      <p>Tape <code>naticod mot-de-passe</code> sur ta machine pour en créer un nouveau.</p>
+    </section>
+  </div>
+</dialog>
 <dialog id="install" aria-labelledby="install-title">
   <img src="/icon-180.png" alt="" width="64" height="64">
   <h2 id="install-title">Mets Naticod sur ton écran d’accueil</h2>

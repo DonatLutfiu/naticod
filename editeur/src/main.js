@@ -17,6 +17,7 @@ import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import '@xterm/xterm/css/xterm.css';
 import { createChat, EFFORTS } from './chat.js';
+import { createSettings, SIZES } from './reglages.js';
 import { LANG, setLang, tr, translatePage, trServer } from './langue.js';
 
 translatePage();
@@ -122,7 +123,7 @@ const colors = HighlightStyle.define([
 
 const theme = [
   EditorView.theme({
-    '&': { backgroundColor: '#0e101c', color: '#cfd1dc', fontSize: '14.5px' },
+    '&': { backgroundColor: '#0e101c', color: '#cfd1dc', fontSize: 'var(--code-size)' },
     '&.cm-focused': { outline: 'none' },
     '.cm-scroller': { fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace', lineHeight: '1.6' },
     '.cm-content': { caretColor: '#ed8211' },
@@ -673,7 +674,7 @@ function dropTerm(kind) {
 function ensureTerm(kind, login = false) {
   if (terms[kind]) return terms[kind];
   const term = new Terminal({
-    fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace', fontSize: kind === 'claude' ? store.get('claudeSize', 13) : 13, lineHeight: kind === 'claude' ? 1.2 : 1, cursorBlink: kind !== 'claude', scrollback: 5000, macOptionIsMeta: false,
+    fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace', fontSize: kind === 'claude' ? sizes.get('term') : 13, lineHeight: kind === 'claude' ? 1.2 : 1, cursorBlink: kind !== 'claude', scrollback: 5000, macOptionIsMeta: false,
     theme: { background: kind === 'claude' ? '#0e101c' : '#080a14', foreground: '#d6d8e2', cursor: '#ed8211', selectionBackground: '#ed821144' },
   });
   const fit = new FitAddon();
@@ -1149,40 +1150,15 @@ function ensurePanelLogin() {
   setPanel('claude');
 }
 
-async function openAccount() {
-  const a = await readAccount();
-  const plan = a.plan && a.plan[0].toUpperCase() + a.plan.slice(1);
-  const text = a.installed === false ? tr('Claude Code n’est pas installé sur cette machine.') : a.unknown ? tr('Le compte Claude n’a pas pu être lu.')
-    : a.loggedIn ? [tr('Claude est connecté sur cette machine :'), a.email, [plan, a.org].filter(Boolean).join(', ')].filter(Boolean).join('\n') : tr('Aucun compte Claude n’est connecté sur cette machine.');
-  const d = $('dialog');
-  const done = ask({ title: tr('Compte'), text, actions: [
-    ...(a.installed === false ? [] : [[a.loggedIn ? tr('Changer de compte Claude') : tr('Se connecter à Claude'), 'login', 'primary']]),
-    ...(a.loggedIn ? [[tr('Déconnecter Claude'), 'logout']] : []),
-    ...(canInstall ? [[tr('Mettre sur l’écran d’accueil'), 'install']] : []),
-    [LANG === 'fr' ? 'Switch to English' : 'Passer en français', 'lang'],
-    [tr('Quitter Naticod sur cet appareil'), 'leave'], [tr('Quitter Naticod sur tous mes appareils'), 'leaveAll'],
-  ] });
-  d.querySelector('.actions').classList.add('list', 'compte');
-  const what = await done;
-  d.querySelector('.actions').classList.remove('list', 'compte');
-  if (what === 'login') return signIn();
-  if (what === 'install') return showInstall();
-  if (what === 'logout') {
-    const ok = await ask({ title: tr('Déconnecter Claude ?'), text: tr('Claude Code sera déconnecté sur toute cette machine, y compris dans VS Code. Tes projets et tes conversations restent.'), actions: [[tr('Déconnecter'), 'ok', 'primary']] });
-    if (!ok) return;
-    account = await call('claudeLogout');
-    dropTerm('claude');
-    drawAccountBar();
-    if (panel === 'claude') setPanel('claude');
-  }
-  if (['lang', 'leave', 'leaveAll'].includes(what)) {
-    if (files.some((f) => f.dirty)) return toast(tr('Enregistre d’abord tes fichiers modifiés.'));
-    if (what === 'lang') return setLang(LANG === 'fr' ? 'en' : 'fr');
-    await call('logout', { all: what === 'leaveAll' });
-    location.reload();
-  }
+async function signOut() {
+  const ok = await ask({ title: tr('Déconnecter Claude ?'), text: tr('Claude Code sera déconnecté sur toute cette machine, y compris dans VS Code. Tes projets et tes conversations restent.'), actions: [[tr('Déconnecter'), 'ok', 'primary']] });
+  if (!ok) return null;
+  account = await call('claudeLogout');
+  dropTerm('claude');
+  drawAccountBar();
+  if (panel === 'claude') setPanel('claude');
+  return account;
 }
-$('account').onclick = guard(openAccount);
 $('account-bar').querySelector('button').onclick = guard(signIn);
 
 function claudeState() {
@@ -1212,13 +1188,23 @@ $('relaunch').onclick = guard(async () => {
   openClaude();
 });
 
-function textSize(step) {
-  const size = Math.min(20, Math.max(10, store.get('claudeSize', 13) + step));
-  store.set('claudeSize', size);
-  if (terms.claude) { terms.claude.term.options.fontSize = size; fitTerms(); }
-}
-$('smaller').onclick = () => textSize(-1);
-$('bigger').onclick = () => textSize(1);
+const sizes = {
+  get: (kind) => store.get(SIZES[kind].key, SIZES[kind].normal),
+  step(kind, by) {
+    store.set(SIZES[kind].key, Math.min(22, Math.max(10, sizes.get(kind) + by)));
+    sizes.apply();
+  },
+  apply() {
+    document.body.style.setProperty('--code-size', `${sizes.get('code')}px`);
+    document.body.style.setProperty('--chat-size', `${sizes.get('chat')}px`);
+    view.requestMeasure();
+    const term = terms.claude?.term;
+    if (term && term.options.fontSize !== sizes.get('term')) { term.options.fontSize = sizes.get('term'); fitTerms(); }
+  },
+};
+sizes.apply();
+$('smaller').onclick = () => sizes.step('term', -1);
+$('bigger').onclick = () => sizes.step('term', 1);
 
 const chat = createChat({
   toast,
@@ -1439,6 +1425,16 @@ function offerInstall() {
 $('install').onclose = () => { if (store.get('installSeen', 0) !== 'never') store.set('installSeen', Date.now()); };
 $('install-ok').onclick = () => $('install').close();
 $('install-never').onclick = () => { store.set('installSeen', 'never'); $('install').close(); };
+
+/* ---------- Réglages ---------- */
+
+const openSettings = createSettings({
+  store, el, ask, toast, guard, account: readAccount, signIn, signOut, sizes,
+  unsaved: () => files.some((f) => f.dirty),
+  install: canInstall && showInstall,
+  async leave(all) { await call('logout', { all }); location.reload(); },
+});
+$('account').onclick = () => openSettings();
 
 /* ---------- Démarrage ---------- */
 
