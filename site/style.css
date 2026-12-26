@@ -15,7 +15,10 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+/* Rien ne doit pouvoir glisser sur le côté, même la tablette inclinée qui dépasse un peu */
+body { overflow-x: clip; }
+main { overflow-x: clip; }
+html { overscroll-behavior-x: none; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--fond); color: var(--texte); font: 400 1.0625rem/1.6 Figtree, system-ui, sans-serif; }
 h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; padding: 0; }
 h1, h2, h3 { line-height: 1.08; letter-spacing: -.025em; text-wrap: balance; }
