@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080a14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Naticod">
+<title>Naticod</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<form id="login" hidden>
+  <h1><img src="/logo.svg" alt="Naticod" width="190" height="41"></h1>
+  <label for="password">Mot de passe</label>
+  <input id="password" type="password" autocomplete="current-password" required>
+  <button class="primary">Se connecter</button>
+  <small>C’est celui affiché à l’installation. Oublié ? Tape <code>naticod mot-de-passe</code> sur ta machine.</small>
+  <p id="login-error" role="alert"></p>
+  <button id="login-lang" type="button"></button>
+</form>
+
+<div id="app" hidden>
+  <div id="main">
+    <nav id="activity" aria-label="Panneaux">
+      <button id="toggle-tree"><svg viewBox="0 0 24 24"><path d="M9 3h7l4 4v10H9zM15 3v5h5M9 7H4v14h11v-4"/></svg>Fichiers</button>
+      <button id="toggle-git"><svg viewBox="0 0 24 24"><path d="M7 8.5v7M7 8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM7 20.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM17 11a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM17 11c0 4-5 3-9 5"/></svg>Git</button>
+      <button id="toggle-chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11h-8l-5 4v-4H4z"/></svg>Claude</button>
+      <button id="toggle-term"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM7 9l3 3-3 3M12.5 15H17"/></svg>Terminal</button>
+      <button id="toggle-preview"><svg viewBox="0 0 24 24"><path d="M2 12s4-6.5 10-6.5S22 12 22 12s-4 6.5-10 6.5S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>Aperçu</button>
+      <button id="account"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20.5c.8-3.6 4-5.5 8-5.5s7.2 1.9 8 5.5"/></svg>Compte</button>
+    </nav>
+    <aside id="side">
+      <div id="git-view" hidden></div>
+      <div id="files-view">
+      <div class="head">
+        <button id="project" title="Changer de projet"></button>
+        <button id="new-file" class="icon" aria-label="Nouveau fichier" title="Nouveau fichier"><svg viewBox="0 0 24 24"><path d="M13 3H6v18h12V8zM13 3v5h5M12 12v5M9.5 14.5h5"/></svg></button>
+        <button id="new-dir" class="icon" aria-label="Nouveau dossier" title="Nouveau dossier"><svg viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3zM12 11v5M9.5 13.5h5"/></svg></button>
+      </div>
+      <input id="find" type="search" placeholder="Fichier ou mot" aria-label="Chercher un fichier ou un mot dans le code" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <div id="tree"></div>
+      </div>
+    </aside>
+    <section id="center">
+      <div class="head bar"><div id="tabs" role="tablist"></div><button id="view-image" hidden>Voir l’image</button><button id="save" hidden>Enregistrer</button></div>
+      <div id="editor-zone">
+        <div id="notice" hidden></div>
+        <div id="editor"></div>
+        <div id="viewer" hidden></div>
+        <div id="empty"><p><img src="/logo.svg" alt="" width="150" height="32">Ouvre un fichier, ou demande à Claude.</p></div>
+      </div>
+      <div id="sash-h" hidden></div>
+      <div id="bottom" hidden>
+        <div class="head"><b>Terminal</b><button id="restart">Redémarrer</button><button id="close-term" class="icon" aria-label="Fermer le terminal"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div id="shell" class="term"></div>
+      </div>
+    </section>
+    <div id="sash-v" hidden></div>
+    <section id="right" hidden>
+      <div id="claude-pane">
+        <div class="head"><b>Claude</b><button id="switch-view" title="Passer du chat au terminal">Terminal</button>
+          <button id="smaller" class="icon" aria-label="Réduire le texte" title="Réduire le texte">A−</button><button id="bigger" class="icon" aria-label="Agrandir le texte" title="Agrandir le texte">A+</button>
+          <button id="say-history" class="icon" aria-label="Conversations passées" title="Conversations passées"><svg viewBox="0 0 24 24"><path d="M12 7v5l3.5 2M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 4v4.5h4.5"/></svg></button>
+          <button id="say-new" class="icon" aria-label="Nouvelle conversation" title="Nouvelle conversation"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button id="restart-claude" class="icon" aria-label="Redémarrer Claude" title="Redémarrer Claude"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8L20 8.5M20 4v4.5h-4.5"/></svg></button>
+          <button id="wide">Agrandir</button>
+          <button id="close-claude" class="icon" aria-label="Fermer Claude"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div id="account-bar" hidden><span></span><a class="primary" target="_blank" rel="noopener noreferrer" hidden>Ouvrir la page</a><button class="primary">Se connecter</button></div>
+        <div id="talk">
+          <div id="claude" class="term"></div>
+          <div id="chat-body"><div id="thread"><div id="messages" aria-live="polite"></div><div id="live"></div><div id="waiting"></div><p id="working" hidden>Claude travaille…</p></div></div>
+          <p id="hello" hidden>Que veux-tu construire ?</p>
+          <div id="history" hidden></div>
+        </div>
+        <div id="ask" hidden></div>
+        <div id="menu" hidden></div>
+        <form id="say-form" class="box">
+          <div id="attached" hidden></div>
+          <input id="pick" type="file" multiple hidden>
+          <textarea id="say" rows="1" placeholder="Demande à Claude…" aria-label="Message à Claude"></textarea>
+          <div id="say-tools" class="tools">
+            <button id="plus" type="button" class="icon" aria-label="Ajouter une photo ou un fichier" title="Ajouter"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="say-mode" type="button" title="Changer les autorisations">Mode</button><button id="say-model" type="button" title="Changer de modèle">Modèle</button><span></span>
+            <button id="say-up" type="button" class="icon" aria-label="Choix précédent"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button id="say-down" type="button" class="icon" aria-label="Choix suivant"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+            <button id="say-stop" type="button">Stop</button>
+            <button id="say-send" class="primary" aria-label="Envoyer ou valider"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg><i></i></button>
+          </div>
+        </form>
+        <div id="claude-off" hidden><span>Claude est fermé.</span><button id="relaunch" class="primary">Relancer Claude</button></div>
+      </div>
+      <div id="preview-pane" hidden>
+        <div class="head"><b>Aperçu</b><button id="open-site" hidden>Nouvel onglet</button><button id="stop-site" hidden>Arrêter</button><button id="reload">Recharger</button><button id="close-preview" class="icon" aria-label="Fermer l’aperçu"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div id="site-box" hidden></div>
+        <iframe id="site" title="Site du projet" hidden sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-downloads"></iframe>
+        <iframe id="preview" title="Aperçu" sandbox="allow-scripts allow-forms allow-modals allow-popups"></iframe>
+      </div>
+    </section>
+  </div>
+  <div id="keys" aria-label="Touches de code"></div>
+  <footer id="status"><span id="status-file"></span><span id="status-pos"></span></footer>
+</div>
+
+<dialog id="dialog"><form method="dialog">
+  <h2></h2><p></p><input autocapitalize="off" autocorrect="off" spellcheck="false"><div class="actions"></div>
+</form></dialog>
+<div id="toast" role="status"></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Connect Naticod</title>
+<meta name="description" content="Choose where your Naticod runs, on your computer or your server, and open it.">
+<meta name="theme-color" content="#080a14" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f4f9" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-title" content="Naticod">
+<link rel="canonical" href="https://naticod.vercel.app/en/connect/">
+<link rel="alternate" hreflang="fr" href="https://naticod.vercel.app/connexion/">
+<link rel="alternate" hreflang="en" href="https://naticod.vercel.app/en/connect/">
+<link rel="icon" href="/img/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+<link rel="manifest" href="/en/connect/manifest.webmanifest">
+<link rel="stylesheet" href="/style.css">
+<script src="/config.js" defer></script>
+<script src="/commun.js" defer></script>
+<script src="/connexion/connexion.js" defer></script>
+</head>
+<body class="connexion">
+<header class="tete large">
+  <a class="marque" href="/en/"><picture><source srcset="/img/logo-fond-clair.svg" media="(prefers-color-scheme: light)"><img src="/img/logo-fond-sombre.svg" width="762" height="164" alt="Naticod, home"></picture></a>
+  <a class="langue" href="/connexion/" lang="fr" data-langue="fr">Français</a>
+</header>
+<main>
+  <noscript><p>This page needs JavaScript. You can also open your Naticod address directly in Safari.</p></noscript>
+
+  <section data-vue="machines" hidden>
+    <h1 tabindex="-1">Open my Naticod</h1>
+    <ul class="machines" id="machines"></ul>
+    <p class="ajouter"><a class="bouton second" href="#choix">Add a machine</a></p>
+  </section>
+
+  <section data-vue="choix" hidden>
+    <a class="retour" href="#machines" id="vers-machines" hidden>Back to my machines</a>
+    <h1 tabindex="-1">Where does your Naticod run?</h1>
+    <p class="sous">That machine keeps your projects and runs Claude. Your iPad connects to it.</p>
+    <div class="lieux">
+      <a class="lieu" href="#computer">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="9" width="32" height="22" rx="3"/><path d="M3 38h42"/><circle cx="24" cy="20" r="3.5"/></svg>
+        <strong>On my computer</strong><span>Free. It must stay on and awake while you work.</span>
+      </a>
+      <a class="lieu" href="#server">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="8" width="34" height="14" rx="3"/><rect x="7" y="26" width="34" height="14" rx="3"/><path d="M22 15h11M22 33h11"/><circle cx="14.5" cy="15" r="2.8"/><circle cx="14.5" cy="33" r="2.8"/></svg>
+        <strong>On my server (VPS)</strong><span>Paid rental. Always available, even with your computer off.</span>
+      </a>
+    </div>
+  </section>
+
+  <section data-vue="etapes" hidden>
+    <a class="retour" href="#choix">Change choice</a>
+    <h1 tabindex="-1" id="titre-etapes"></h1>
+    <ol class="etapes">
+      <li data-pour="server"><h3>Get the server ready</h3><p>Rent a VPS running Ubuntu or Debian, with at least 4 GB of memory. The host sends you the sign-in details.</p></li>
+      <li><h3>Install Naticod</h3>
+        <p data-pour="computer">On the computer, open the Terminal app and run:</p>
+        <p data-pour="server">Sign in to the server with a normal account, not “root”, and run:</p>
+        <div data-commande></div></li>
+      <li><h3>Link the iPad with Tailscale</h3>
+        <p data-pour="computer">Install <a href="https://tailscale.com/download" rel="noopener">Tailscale</a> on the computer and on the iPad, with the same account. Turn the switch on for both.</p>
+        <p data-pour="server">The installer offers Tailscale for the server: accept and open the link shown. Also install <a href="https://tailscale.com/download" rel="noopener">Tailscale</a> on the iPad, with the same account, and turn the switch on.</p></li>
+      <li><h3>Enter your address</h3>
+        <p>Run <code>naticod address</code> on <span data-pour="computer">the computer</span><span data-pour="server">the server</span> to show it.</p>
+        <form class="formulaire" id="formulaire" novalidate>
+          <label for="adresse">Your Naticod address</label>
+          <div class="ligne"><input id="adresse" type="text" inputmode="url" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="my-machine.example.ts.net" aria-describedby="erreur aide"><button class="bouton" id="connecter">Connect</button></div>
+          <p class="erreur" id="erreur" role="alert" hidden></p>
+          <p id="aide">The address is saved only in this browser. Your machine will ask for your password, never this page.</p>
+        </form></li>
+    </ol>
+  </section>
+
+  <section class="resultat" data-vue="resultat" hidden>
+    <h1 tabindex="-1" id="titre-resultat"></h1>
+    <p class="sous" id="adresse-resultat"></p>
+    <ul id="causes" hidden>
+      <li>Tailscale is on, on the iPad, with the same account as your machine.</li>
+      <li>Your machine is on and awake.</li>
+      <li>Naticod is running: check with <code>naticod status</code> on it.</li>
+    </ul>
+    <div class="actions"><button class="bouton" id="reessayer" type="button" hidden>Try again</button><a class="bouton" id="ouvrir">Open my Naticod</a><a class="bouton second" id="corriger">Fix the address</a></div>
+    <div class="astuce" id="astuce"><h3>To get it full screen</h3><p>Once in your Naticod, tap Share, then “Add to Home Screen”. The icon opens your machine directly, without coming back to this website.</p></div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naticod: the code editor for iPad, with Claude Code</title>
+<meta name="description" content="Naticod is an open source code editor that opens in your iPad’s browser. Your projects and Claude Code run on your own computer or server.">
+<meta property="og:title" content="Naticod">
+<meta property="og:description" content="Code from your iPad, with Claude.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#080a14" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f4f9" media="(prefers-color-scheme: light)">
+<script src="/intro.js"></script>
+<link rel="canonical" href="https://naticod.vercel.app/en/">
+<link rel="alternate" hreflang="fr" href="https://naticod.vercel.app/">
+<link rel="alternate" hreflang="en" href="https://naticod.vercel.app/en/">
+<meta property="og:url" content="https://naticod.vercel.app/en/">
+<meta property="og:image" content="https://naticod.vercel.app/en/img/partage.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/img/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+<link rel="preload" href="/police/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script src="/config.js" defer></script>
+<script src="/commun.js" defer></script>
+<script src="/animations.js" defer></script>
+</head>
+<body>
+<div class="intro-logo" id="intro" aria-hidden="true"><svg viewBox="0 0 762 164"><path class="lettres" fill="currentColor" fill-rule="evenodd" d="M0.125 98.5259C0.125 65.5259 23.125 45.5259 55.125 45.5259C87.125 45.5259 110.125 65.5259 110.125 98.5259V155.526C110.125 159.526 108.125 161.526 104.125 161.526H86.125C82.125 161.526 80.125 159.526 80.125 155.526V98.5259C80.125 80.5259 71.125 71.5259 55.125 71.5259C39.125 71.5259 30.125 80.5259 30.125 98.5259V155.526C30.125 159.526 28.125 161.526 24.125 161.526H6.125C2.125 161.526 0.125 159.526 0.125 155.526V98.5259ZM240.625 155.526C240.625 159.526 238.625 161.526 234.625 161.526H218.125C214.125 161.526 212.125 159.526 212.125 155.526V144.526C203.125 156.526 190.125 163.526 173.125 163.526C143.125 163.526 120.125 138.526 120.125 104.526C120.125 70.5259 145.125 45.0259 180.125 45.0259C215.125 45.0259 240.625 69.5259 240.625 104.526V155.526ZM180.125 71.0259C161.925 71.0259 149.625 85.1259 149.625 104.526C149.625 123.326 161.925 137.526 180.125 137.526C198.325 137.526 211.625 123.326 211.625 104.526C211.625 85.1259 198.325 71.0259 180.125 71.0259ZM257.925 18.5259H276.125C280.125 18.5259 282.125 20.5259 282.125 24.5259V47.5259H309.125C313.125 47.5259 315.125 49.5259 315.125 53.5259V67.5259C315.125 71.5259 313.125 73.5259 309.125 73.5259H282.125V115.526C282.125 129.526 286.125 135.526 298.125 135.526H309.125C313.125 135.526 315.125 137.526 315.125 141.526V155.526C315.125 159.526 313.125 161.526 309.125 161.526H294.125C263.125 161.526 251.925 145.526 251.925 117.526V24.5259C251.925 20.5259 253.925 18.5259 257.925 18.5259ZM334.925 47.5259H353.925C357.925 47.5259 359.925 49.5259 359.925 53.5259V155.526C359.925 159.526 357.925 161.526 353.925 161.526H334.925C330.925 161.526 328.925 159.526 328.925 155.526V53.5259C328.925 49.5259 330.925 47.5259 334.925 47.5259ZM486.125 89.0259H464.425C462.425 89.0259 460.892 88.1259 459.825 86.3259C454.525 76.7259 445.925 71.0259 433.925 71.0259C415.225 71.0259 402.925 85.8259 402.925 104.526C402.925 123.026 415.325 137.526 433.925 137.526C445.525 137.526 454.225 132.026 459.725 122.526C460.792 120.726 462.325 119.826 464.325 119.826H486.125C490.325 119.826 491.658 121.926 490.125 126.126C482.125 148.726 461.125 163.526 433.925 163.526C398.425 163.526 372.425 138.126 372.425 104.526C372.425 70.9259 398.425 45.0259 433.925 45.0259C461.125 45.0259 482.325 59.9259 490.325 82.7259C491.858 86.9259 490.458 89.0259 486.125 89.0259ZM562.825 45.0259C597.525 45.0259 624.825 70.6259 624.825 104.526C624.825 138.126 597.525 163.526 562.825 163.526C528.125 163.526 500.825 138.126 500.825 104.526C500.825 70.6259 528.125 45.0259 562.825 45.0259ZM562.825 71.0259C544.625 71.0259 531.025 85.0259 531.025 104.526C531.025 123.726 544.625 137.526 562.825 137.526C581.025 137.526 594.625 123.726 594.625 104.526C594.625 85.0259 581.025 71.0259 562.825 71.0259ZM736.325 5.82593H755.325C759.325 5.82593 761.325 7.82593 761.325 11.8259V104.526C761.325 139.126 735.525 163.526 698.925 163.526C663.825 163.526 637.525 138.326 637.525 104.526C637.525 71.5259 661.825 45.0259 695.125 45.0259C709.625 45.0259 721.125 49.8259 730.325 59.0259V11.8259C730.325 7.82593 732.325 5.82593 736.325 5.82593ZM698.925 71.0259C680.525 71.0259 667.725 85.2259 667.725 104.526C667.725 123.926 680.525 137.526 698.925 137.526C717.325 137.526 730.325 123.926 730.325 104.526C730.325 85.2259 717.325 71.0259 698.925 71.0259Z"/><circle class="rond" cx="344.4" cy="20" r="20"/></svg></div>
+<header class="tete large">
+  <a class="marque" href="/en/"><picture><source srcset="/img/logo-fond-clair.svg" media="(prefers-color-scheme: light)"><img src="/img/logo-fond-sombre.svg" width="762" height="164" alt="Naticod, home"></picture></a>
+  <nav aria-label="Main"><a href="#features">Features</a><a href="#install">Install</a><a href="#questions">Questions</a><a data-github hidden>GitHub</a></nav>
+  <a class="langue" href="/" lang="fr" data-langue="fr">Français</a>
+  <a class="bouton second" href="/en/connect/">Open Naticod</a>
+</header>
+
+<main>
+<section class="accueil large">
+  <h1>Code from your iPad, with Claude.</h1>
+  <div class="intro">
+    <p>Naticod is a free, open source code editor that opens in the browser. Your projects and Claude Code run on your machine, and you work from the tablet.</p>
+    <div class="actions"><a class="bouton" href="#install">Install Naticod</a></div>
+  </div>
+  <div class="tablette">
+    <picture><source srcset="/en/img/editeur-portrait.webp" media="(max-width: 600px)" width="1488" height="2266"><img src="/en/img/editeur.webp" width="2266" height="1488" alt="Naticod on an iPad mini screen: files on the left, code in the middle, the conversation with Claude on the right."></picture>
+  </div>
+</section>
+
+<section class="trajet large">
+  <h2>Your iPad shows it, your machine runs it</h2>
+  <ol>
+    <li><h3>Your iPad</h3><p>Open Naticod in Safari or from the home screen. No code is stored on it.</p></li>
+    <li><h3>Tailscale</h3><p>An app that is free for personal use. It links your devices through a private, encrypted network.</p></li>
+    <li><h3>Your machine</h3><p>Your computer or a rented server. Your files, your terminal and Claude Code live there.</p></li>
+  </ol>
+</section>
+
+<section class="fonctions large" id="features">
+  <h2>What you can do</h2>
+  <article class="fonction">
+    <div><h3>Ask Claude</h3><p>Write what you want, and Claude Code reads and edits your files. You see each step, approve or deny it, and pick the model. You can attach a screenshot.</p></div>
+    <figure class="vue etroite conversation"><img src="/en/img/claude.webp" width="862" height="1100" decoding="async" alt="Conversation with Claude: the request, the files read and edited, then the summary."></figure>
+  </article>
+  <article class="fonction">
+    <div><h3>Review before you push</h3><p>The Git tab shows added and removed lines. When it looks right, one button asks Claude to commit and push the changes.</p></div>
+    <figure class="vue lignes"><img src="/en/img/git.webp" width="1288" height="560" decoding="async" alt="Two changed files, with added lines highlighted in green."></figure>
+  </article>
+  <article class="fonction">
+    <div><h3>See the site live</h3><p>The preview opens next to the code. It works with a simple page or a Next.js or React project.</p></div>
+    <figure class="vue direct"><img src="/en/img/apercu.webp" width="1710" height="1160" decoding="async" alt="A page’s code on the left and the site shown on the right."></figure>
+  </article>
+  <dl class="aussi">
+    <div><dt>Terminal</dt><dd>A real terminal, on your machine.</dd></div>
+    <div><dt>Search</dt><dd>Find a file or a word across the whole project.</dd></div>
+    <div><dt>Errors underlined</dt><dd>In the code, as you type.</dd></div>
+    <div><dt>Saved conversations</dt><dd>Pick up where you left off.</dd></div>
+  </dl>
+</section>
+
+<section class="choix" id="choix">
+  <div class="large">
+    <h2>Your computer or a server</h2>
+    <p class="sous">Naticod installs the same way on both. You can start with your computer and move to a server later.</p>
+    <table class="compare">
+      <thead><tr><td></td><th scope="col">My computer</th><th scope="col">My server (VPS)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Price</th><td data-lieu="Computer">Nothing extra</td><td data-lieu="Server">Often under €10 a month, from the host you choose</td></tr>
+        <tr><th scope="row">Available</th><td data-lieu="Computer">When it is on and awake</td><td data-lieu="Server">All the time</td></tr>
+        <tr><th scope="row">Your projects</th><td data-lieu="Computer">Already there</td><td data-lieu="Server">To copy over, for example from GitHub</td></tr>
+        <tr><th scope="row">You need</th><td data-lieu="Computer">macOS 13 or later, or Linux</td><td data-lieu="Server">Ubuntu or Debian, with 4 GB of memory</td></tr>
+        <tr><th scope="row"></th><td><a href="/en/connect/#computer">Connect my computer</a></td><td><a href="/en/connect/#server">Connect my server</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="installer large" id="install">
+  <h2>Install Naticod</h2>
+  <ol class="etapes">
+    <li><h3>Run this command on your machine</h3><p>In the Terminal app. It installs Naticod and offers Claude Code if it is missing. At the end, it shows your password.</p><div data-commande></div></li>
+    <li><h3>Link your iPad with Tailscale</h3><p>Install Tailscale on your machine and on the iPad, with the same account. Then run <code>naticod address</code> on your machine to get your private address.</p></li>
+    <li><h3>Open your address on the iPad</h3><p>In Safari, tap Share, then “Add to Home Screen”. Naticod then opens full screen, like an app.</p></li>
+  </ol>
+</section>
+
+<section class="questions large" id="questions">
+  <h2>Questions</h2>
+  <div>
+    <details><summary>Which Claude plan do I need?</summary><p>The one you already use with Claude Code: Pro, Max, Team or Enterprise. You sign in to Claude Code on your machine, and Naticod does not store your credentials.</p></details>
+    <details><summary>Can this website see my code?</summary><p>No. Your iPad talks directly to your machine. This website presents Naticod and remembers your address, which stays in your browser. As always with Claude Code, what Claude reads to answer you is sent to Anthropic.</p></details>
+    <details><summary>What if my computer is asleep?</summary><p>Naticod stops responding while it sleeps. On a Mac, the installer can keep it awake while plugged in; leave the lid open. For permanent access, choose a server.</p></details>
+    <details><summary>Does it work offline?</summary><p>No. The iPad has to reach your machine, and Claude needs the internet to answer.</p></details>
+    <details><summary>What about Windows?</summary><p>There is no Windows version. Installing in WSL may work, but it has not been tested.</p></details>
+    <details><summary>Is the project finished?</summary><p>Naticod is young. The features shown here exist, but you may run into bugs. Installing on a server has not been tried on a real VPS yet. Keep your projects in Git.</p></details>
+  </div>
+</section>
+</main>
+
+<footer class="pied large">
+  <p>Naticod is an independent project. It runs Claude Code, installed on your machine. It is not made or endorsed by Anthropic, Apple or Tailscale.</p>
+  <nav aria-label="Footer"><a href="/en/connect/">Open Naticod</a><a href="#install">Install</a><a data-github hidden>GitHub</a><a href="/" lang="fr" data-langue="fr">Français</a></nav>
+</footer>
+</body>
+</html>
