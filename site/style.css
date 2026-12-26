@@ -112,7 +112,7 @@ section[id] { scroll-margin-top: 1.5rem; }
 
 /* Installation */
 .installer { margin-top: clamp(5rem, 9vw, 7.5rem); }
-.etapes { display: grid; gap: 2.4rem; margin-top: 2.5rem; max-width: 780px; list-style: none; counter-reset: e; }
+.etapes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.4rem; margin-top: 2.5rem; max-width: 780px; list-style: none; counter-reset: e; }
 .etapes > li { position: relative; padding-left: 3.6rem; counter-increment: e; }
 .etapes > li::before { content: counter(e); position: absolute; left: 0; top: -.25rem; width: 2.3rem; height: 2.3rem; border-radius: 50%; background: var(--orange); color: var(--encre); font-weight: 750; line-height: 2.3rem; text-align: center; }
 .etapes p { margin-top: .45rem; max-width: 62ch; color: var(--doux); }
