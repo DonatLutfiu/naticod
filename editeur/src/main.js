@@ -214,6 +214,7 @@ function stash() {
 }
 
 function show(file) {
+  $('app').classList.remove('on-shell');
   stash();
   current = file;
   if (file) {
@@ -759,7 +760,7 @@ let fitFrame;
 function fitTerms() {
   cancelAnimationFrame(fitFrame);
   fitFrame = requestAnimationFrame(() => {
-    if (termOpen && terms.shell) terms.shell.fit.fit();
+    if (termOpen && terms.shell && $('shell').offsetHeight) terms.shell.fit.fit();
     if (panel === 'claude' && terms.claude) terms.claude.fit.fit();
   });
 }
@@ -793,12 +794,17 @@ function setTerm(on, focus = false) {
   store.set('term', on);
   $('bottom').hidden = $('sash-h').hidden = !on;
   $('toggle-term').classList.toggle('on', on);
+  if (on && focus) $('app').classList.add('on-shell');
   if (on && project !== null) { ensureTerm('shell'); fitTerms(); if (focus) terms.shell.term.focus(); }
+  if (!on) $('app').classList.remove('on-shell');
   if (!on && inTerm === 'shell') { inTerm = null; drawKeys(); }
 }
 $('toggle-chat').onclick = () => { if (panel === 'claude') setPanel(null); else openClaude(); };
 $('toggle-preview').onclick = () => setPanel(panel === 'preview' ? null : 'preview');
-$('toggle-term').onclick = () => setTerm(!termOpen, true);
+$('toggle-term').onclick = () => {
+  const covered = termOpen && $('app').classList.contains('short') && !$('app').classList.contains('on-shell');
+  setTerm(covered || !termOpen, true);
+};
 $('close-term').onclick = () => setTerm(false);
 $('close-claude').onclick = $('close-preview').onclick = () => setPanel(null);
 
@@ -1386,8 +1392,18 @@ function fitViewport() {
   const v = window.visualViewport;
   $('app').style.height = `${v.height}px`;
   $('app').style.transform = `translateY(${v.offsetTop}px)`;
+  // Clavier ouvert : la place manque, l'interface se resserre (voir « .short » dans style.css).
+  $('app').classList.toggle('short', v.height < 480);
+  document.documentElement.style.setProperty('--vh', `${v.height}px`);
+  document.documentElement.style.setProperty('--vtop', `${v.offsetTop}px`);
 }
-visualViewport.addEventListener('resize', fitViewport);
+visualViewport.addEventListener('resize', () => {
+  fitViewport();
+  const field = document.activeElement;
+  if (field?.matches('dialog input')) field.scrollIntoView({ block: 'nearest' });
+});
+// Quand la place manque, on ne garde que ce qu'on utilise : le code ou le terminal.
+$('center').addEventListener('focusin', (e) => $('app').classList.toggle('on-shell', $('bottom').contains(e.target)));
 visualViewport.addEventListener('scroll', fitViewport);
 
 let syncing = false;
