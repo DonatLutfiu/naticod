@@ -35,8 +35,19 @@ function garder(liste) {
   try { localStorage.setItem(CLE, JSON.stringify(liste)); } catch { /* navigation privée : on continue sans mémoire */ }
 }
 
+// Chrome protège le réseau privé, dont Tailscale : sans autorisation, un échec ne voudrait rien dire.
+async function reseauFerme() {
+  if (location.protocol !== 'https:') return false;
+  for (const name of ['local-network', 'local-network-access']) {
+    try { return (await navigator.permissions.query({ name })).state !== 'granted'; } catch { /* nom inconnu de ce navigateur */ }
+  }
+  return false;
+}
+
 // Dit seulement si la machine répond : le navigateur ne laisse pas lire la réponse.
+// Renvoie null si ce navigateur interdit de vérifier.
 async function repond(adresse) {
+  if (await reseauFerme()) return null;
   try {
     await fetch(adresse, { mode: 'no-cors', credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(8000) });
     return true;
@@ -97,8 +108,9 @@ function afficher(evenement) {
   if (evenement) document.querySelector('[data-vue]:not([hidden]) h1').focus({ preventScroll: true });
 }
 
-function montrerResultat(ok) {
-  $('titre-resultat').textContent = ok ? m('Ta machine répond', 'Your machine is responding') : m('Ta machine ne répond pas', 'Your machine isn’t responding');
+function montrerResultat(reponse) {
+  const ok = reponse !== false;
+  $('titre-resultat').textContent = reponse === null ? m('Ton adresse est enregistrée', 'Your address is saved') : ok ? m('Ta machine répond', 'Your machine is responding') : m('Ta machine ne répond pas', 'Your machine isn’t responding');
   $('adresse-resultat').textContent = ok ? courante.adresse : m(`Aucune réponse de ${courante.adresse}. Vérifie ces trois points :`, `No response from ${courante.adresse}. Check these three things:`);
   $('causes').hidden = ok;
   $('astuce').hidden = !ok;
@@ -123,7 +135,7 @@ $('formulaire').addEventListener('submit', async e => {
   if (n !== essai) return;
   courante = { type, adresse };
   // Une adresse qui ne répond pas n'est gardée que si la personne l'ouvre quand même.
-  if (ok) garder([courante, ...lireMachines().filter(x => x.adresse !== adresse)]);
+  if (ok !== false) garder([courante, ...lireMachines().filter(x => x.adresse !== adresse)]);
   montrerResultat(ok);
   location.hash = 'resultat';
 });
@@ -136,7 +148,7 @@ $('reessayer').addEventListener('click', async () => {
   bouton.disabled = false;
   bouton.textContent = m('Réessayer', 'Try again');
   if (n !== essai) return;
-  if (ok) garder([courante, ...lireMachines().filter(x => x.adresse !== courante.adresse)]);
+  if (ok !== false) garder([courante, ...lireMachines().filter(x => x.adresse !== courante.adresse)]);
   montrerResultat(ok);
 });
 
