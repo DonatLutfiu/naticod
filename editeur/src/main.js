@@ -1158,6 +1158,7 @@ async function openAccount() {
   const done = ask({ title: tr('Compte'), text, actions: [
     ...(a.installed === false ? [] : [[a.loggedIn ? tr('Changer de compte Claude') : tr('Se connecter à Claude'), 'login', 'primary']]),
     ...(a.loggedIn ? [[tr('Déconnecter Claude'), 'logout']] : []),
+    ...(canInstall ? [[tr('Mettre sur l’écran d’accueil'), 'install']] : []),
     [LANG === 'fr' ? 'Switch to English' : 'Passer en français', 'lang'],
     [tr('Quitter Naticod sur cet appareil'), 'leave'], [tr('Quitter Naticod sur tous mes appareils'), 'leaveAll'],
   ] });
@@ -1165,6 +1166,7 @@ async function openAccount() {
   const what = await done;
   d.querySelector('.actions').classList.remove('list', 'compte');
   if (what === 'login') return signIn();
+  if (what === 'install') return showInstall();
   if (what === 'logout') {
     const ok = await ask({ title: tr('Déconnecter Claude ?'), text: tr('Claude Code sera déconnecté sur toute cette machine, y compris dans VS Code. Tes projets et tes conversations restent.'), actions: [[tr('Déconnecter'), 'ok', 'primary']] });
     if (!ok) return;
@@ -1424,6 +1426,20 @@ document.addEventListener('visibilitychange', () => {
   for (const s of Object.values(terms)) if (!s.ended && s.ws?.readyState !== 1) connect(s);
 });
 
+/* ---------- Écran d'accueil ---------- */
+
+// « standalone » n'existe que sur iPad et iPhone : vrai depuis l'icône, faux dans le navigateur.
+const canInstall = navigator.standalone === false && navigator.maxTouchPoints > 0;
+const showInstall = () => $('install').showModal();
+// « Compris » laisse un jour pour le faire, puis le guide revient tant que Naticod est ouvert dans le navigateur.
+function offerInstall() {
+  const seen = store.get('installSeen', 0);
+  if (canInstall && seen !== 'never' && Date.now() - seen > 24 * 3600 * 1000 && !document.querySelector('dialog[open]')) showInstall();
+}
+$('install').onclose = () => { if (store.get('installSeen', 0) !== 'never') store.set('installSeen', Date.now()); };
+$('install-ok').onclick = () => $('install').close();
+$('install-never').onclick = () => { store.set('installSeen', 'never'); $('install').close(); };
+
 /* ---------- Démarrage ---------- */
 
 async function start() {
@@ -1445,5 +1461,6 @@ async function start() {
     $('project').textContent = tr('Choisir un projet');
     await guard(pickProject)();
   }
+  offerInstall();
 }
 start().catch((e) => { showLogin(); if (e.status !== 401) $('login-error').textContent = e.message; });

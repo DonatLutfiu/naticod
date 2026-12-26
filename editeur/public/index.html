@@ -109,6 +109,17 @@
 <dialog id="dialog"><form method="dialog">
   <h2></h2><p></p><input autocapitalize="off" autocorrect="off" spellcheck="false"><div class="actions"></div>
 </form></dialog>
+<dialog id="install" aria-labelledby="install-title">
+  <img src="/icon-180.png" alt="" width="64" height="64">
+  <h2 id="install-title">Mets Naticod sur ton écran d’accueil</h2>
+  <p>Il s’ouvrira en plein écran, comme une application.</p>
+  <ol>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M8 7l4-3.5L16 7M7 10.5H5.5v10h13v-10H17"/></svg><span>Touche <b>Partager</b> dans la barre du navigateur. Si tu ne le vois pas, regarde dans le menu <b>···</b>.</span></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5h15v15h-15zM12 8.5v7M8.5 12h7"/></svg><span>Choisis <b>Sur l’écran d’accueil</b>. Fais défiler la liste si besoin.</span></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>Touche <b>Ajouter</b>, puis ouvre Naticod avec sa nouvelle icône.</span></li>
+  </ol>
+  <div class="actions"><button id="install-never">Ne plus afficher</button><button id="install-ok" class="primary">Compris</button></div>
+</dialog>
 <div id="toast" role="status"></div>
 <script type="module" src="/app.js"></script>
 </body>

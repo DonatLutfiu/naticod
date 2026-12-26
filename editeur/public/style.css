@@ -145,3 +145,10 @@ dialog::backdrop{background:#0006}dialog h2{margin:0 0 5px;font-size:15px;color:
 #account-bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:10px 14px;background:var(--raise);border-bottom:1px solid var(--line)}#account-bar span{flex:1;min-width:180px}
 #account-bar a{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:4px;text-decoration:none}
 #login #login-lang{justify-self:start;padding:0;color:var(--link)}
+
+/* Guide « écran d'accueil » */
+#install{width:min(430px,90vw);padding:26px 24px 18px;border-radius:16px;font-size:15px}#install img{display:block;border-radius:15px;margin-bottom:16px}
+#install h2{font-size:20px;line-height:1.25;margin-bottom:6px}#install p{margin-bottom:18px}
+#install ol{list-style:none;margin:0;padding:0;display:grid;gap:14px}#install li{display:flex;align-items:center;gap:14px}
+#install li svg{flex:none;width:44px;height:44px;padding:10px;border-radius:10px;background:var(--raise);color:var(--link)}#install b{color:var(--strong)}
+#install .actions{margin-top:22px}#install-never{color:var(--dim)}

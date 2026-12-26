@@ -69,6 +69,10 @@ const EN = {
   'Déconnecter Claude': 'Sign out of Claude', 'Quitter Naticod sur cet appareil': 'Sign out of Naticod on this device', 'Quitter Naticod sur tous mes appareils': 'Sign out of Naticod on all my devices',
   'Déconnecter Claude ?': 'Sign out of Claude?', 'Claude Code sera déconnecté sur toute cette machine, y compris dans VS Code. Tes projets et tes conversations restent.': 'Claude Code will be signed out everywhere on this machine, including in VS Code. Your projects and conversations stay.',
   'Déconnecter': 'Sign out', 'Enregistre d’abord tes fichiers modifiés.': 'Save your changed files first.',
+  // Écran d'accueil
+  'Mets Naticod sur ton écran d’accueil': 'Add Naticod to your Home Screen', 'Il s’ouvrira en plein écran, comme une application.': 'It will open full screen, like an app.',
+  'Touche': 'Tap', 'Partager': 'Share', 'dans la barre du navigateur. Si tu ne le vois pas, regarde dans le menu': 'in the browser bar. If you don’t see it, look in the menu', 'Choisis': 'Choose', 'Sur l’écran d’accueil': 'Add to Home Screen',
+  '. Fais défiler la liste si besoin.': '. Scroll the list if needed.', ', puis ouvre Naticod avec sa nouvelle icône.': ', then open Naticod with its new icon.', 'Ne plus afficher': 'Don’t show again', 'Compris': 'Got it', 'Mettre sur l’écran d’accueil': 'Add to Home Screen',
   // Aperçu des sites
   'Port du site déjà lancé': 'Port of the running site', 'Le site démarre…': 'The site is starting…', 'Le site s’est arrêté.': 'The site stopped.', 'Ce projet est un site à lancer.': 'This project is a site you can run.',
   'Commande : {0}': 'Command: {0}', 'Il faut d’abord installer ses modules, puis lancer {0}.': 'Its packages must be installed first, then {0} will run.', 'Lancer le site': 'Run the site', 'Installer et lancer': 'Install and run',
