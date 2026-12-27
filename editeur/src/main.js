@@ -647,6 +647,7 @@ async function openProject(name) {
   project = name;
   store.set('project', name);
   $('project').textContent = name;
+  await pickChat();
   $('find').value = '';
   gitKey = '';
   site = null;
@@ -686,7 +687,8 @@ function ensureTerm(kind, login = false) {
   const fit = new FitAddon();
   term.loadAddon(fit);
   term.open($(kind));
-  const s = { term, fit, kind, project, login };
+  const s = { term, fit, kind, project, login, ...(kind === 'claude' && { slot, resume: resumeId }) };
+  if (kind === 'claude') resumeId = null;
   terms[kind] = s;
   for (const [k, v] of Object.entries({ autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' })) term.textarea.setAttribute(k, v);
   if (kind === 'claude') {
@@ -705,7 +707,7 @@ function ensureTerm(kind, login = false) {
 function connect(s) {
   if (terms[s.kind] !== s) return;
   clearTimeout(s.retry);
-  const q = new URLSearchParams({ kind: s.kind, project: s.project, cols: s.term.cols, rows: s.term.rows, ...(s.login && { login: 1 }) });
+  const q = new URLSearchParams({ kind: s.kind, project: s.project, cols: s.term.cols, rows: s.term.rows, ...(s.login && { login: 1 }), ...(s.slot && { chat: s.slot }), ...(s.resume && { resume: s.resume }) });
   const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/term?${q}`);
   s.ws = ws;
   s.ended = false;
@@ -1095,7 +1097,7 @@ async function setup(command) {
 }
 $('say-up').onclick = () => { if (terms.claude) sayKeys(arrow(terms.claude, 'A')); };
 $('say-down').onclick = () => { if (terms.claude) sayKeys(arrow(terms.claude, 'B')); };
-$('say-new').onclick = () => say('/clear');
+$('say-new').onclick = guard(newChat);
 $('say-history').onclick = () => { if (talkView === 'chat' && chat.ready) chat.history(); else say('/resume'); };
 $('say-model').onclick = () => {
   openMenu('model', [
@@ -1106,6 +1108,106 @@ $('say-model').onclick = () => {
   ]);
 };
 $('say-tools').addEventListener('mousedown', (e) => e.preventDefault());
+
+/* ---------- Conversations ouvertes ---------- */
+
+// Chaque onglet est un Claude Code à part, qui continue même quand on en regarde un autre.
+const MAX_CHATS = 6;
+let chats = []; // { id, slot, title, session, busy, asking }
+let slot = 'a'; // onglet affiché
+let resumeId = null; // conversation passée à rouvrir au prochain démarrage
+const drafts = new Map(); // message commencé, par onglet
+const finished = new Set(); // onglets où Claude a fini sans qu'on l'ait vu
+
+async function readChats() {
+  const owner = project;
+  const list = await call('chats', { project });
+  if (owner !== project) return;
+  for (const c of list) {
+    if (chats.find((x) => x.slot === c.slot)?.busy && !c.busy && c.slot !== slot) finished.add(c.slot);
+    if (c.busy) finished.delete(c.slot);
+  }
+  chats = list;
+  drawChats();
+}
+
+// À l'ouverture d'un projet : l'onglet regardé la dernière fois, sinon un onglet déjà ouvert ailleurs.
+async function pickChat() {
+  chats = [];
+  drafts.clear();
+  finished.clear();
+  await readChats();
+  const last = store.get(`chat:${project}`, 'a');
+  slot = chats.some((c) => c.slot === last) ? last : chats[0]?.slot || 'a';
+  drawChats();
+}
+
+function drawChats() {
+  const list = chats.some((c) => c.slot === slot) ? chats : [...chats, { slot }];
+  const box = $('chats');
+  box.hidden = list.length < 2;
+  const key = JSON.stringify([slot, list, [...finished]]);
+  if (box.dataset.key === key) return; // sans changement, on ne casse pas un défilement en cours
+  box.dataset.key = key;
+  box.replaceChildren(...list.map((c) => {
+    const title = c.title || tr('Nouvelle conversation');
+    const on = c.slot === slot;
+    const tab = el('button', { className: 'chat-name', title, onclick: () => showChat(c.slot) }, el('i'), el('span', { textContent: title }));
+    tab.setAttribute('role', 'tab');
+    tab.setAttribute('aria-selected', String(on));
+    const close = el('button', { className: 'x', innerHTML: CROSS, onclick: guard(() => closeChat(c)) });
+    close.setAttribute('aria-label', tr('Fermer {0}', title));
+    return el('div', { className: ['chat-tab', on && 'on', c.asking ? 'asking' : c.busy ? 'busy' : finished.has(c.slot) && 'finished'].filter(Boolean).join(' ') }, tab, close);
+  }));
+  box.querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
+function showChat(next, resume = null) {
+  if (next === slot && terms.claude) return;
+  drafts.set(slot, $('say').value);
+  slot = next;
+  resumeId = resume;
+  finished.delete(next);
+  store.set(`chat:${project}`, slot);
+  dropTerm('claude');
+  $('say').value = drafts.get(next) || '';
+  growSay();
+  ensureTerm('claude');
+  drawChats();
+}
+
+function addChat(resume) {
+  if (chats.length >= MAX_CHATS) return toast(tr('Ferme d’abord une conversation : {0} sont déjà ouvertes.', chats.length));
+  showChat(Math.random().toString(36).slice(2, 10) || 'b', resume);
+}
+
+async function newChat() {
+  if (project === null) return;
+  await readChats();
+  if (terms.claude && !terms.claude.exited && chat.empty) toast(tr('Cette conversation est déjà nouvelle.')); else addChat();
+  $('say').focus();
+}
+
+async function resumeChat(id) {
+  await readChats();
+  const open = chats.find((c) => c.session === id);
+  if (open) return showChat(open.slot);
+  if (chat.empty && chat.ready) say(`/resume ${id}`); else addChat(id);
+}
+
+async function closeChat(c) {
+  if (c.busy || c.asking) {
+    const ok = await ask({ title: tr('Fermer cette conversation ?'), text: tr('Claude y travaille encore : il s’arrêtera. Tu la retrouveras dans les conversations passées.'), actions: [[tr('Fermer'), 'ok', 'primary']] });
+    if (!ok) return;
+  }
+  const at = chats.findIndex((x) => x.slot === c.slot);
+  chats = chats.filter((x) => x.slot !== c.slot);
+  drafts.delete(c.slot);
+  if (c.slot === slot) showChat((chats[at] || chats[at - 1] || { slot: 'a' }).slot);
+  drafts.delete(c.slot);
+  if (c.id) await call('killTerm', { id: c.id });
+  await readChats();
+}
 
 /* ---------- Compte ---------- */
 
@@ -1232,7 +1334,7 @@ const chat = createChat({
     const ws = terms.claude?.ws;
     if (ws?.readyState === 1) ws.send(JSON.stringify({ feed })); else toast(tr('Reconnexion en cours…'));
   },
-  resume: (id) => { if (chat.busy) toast(tr('Attends que Claude ait fini, ou arrête-le.')); else say(`/resume ${id}`); },
+  resume: guard(resumeChat),
   onState: () => claudeState(),
 });
 
@@ -1436,6 +1538,7 @@ async function sync() {
       if (f.dirty) { f.conflict = true; drawNotice(); } else await reloadFile(f);
     }
     await drawTree();
+    await readChats();
     if (sideView === 'git' && !$('app').classList.contains('no-tree')) await drawGit();
     if (current?.kind === 'diff') await drawDiff(current, $('viewer'));
   } catch { /* coupure passagère : on réessaie au prochain tour */ } finally { syncing = false; }

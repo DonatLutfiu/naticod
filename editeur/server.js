@@ -7,7 +7,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import pty from 'node-pty';
-import { createFeeds } from './claude.js';
+import { createFeeds, UUID } from './claude.js';
 import { closeCheckers, createSites, gitDiff, gitStatus, grep, lint } from './projet.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -220,6 +220,12 @@ const api = {
     return { token };
   },
 
+  // Conversations ouvertes dans ce projet, une par onglet du chat.
+  async chats({ project }) {
+    const cwd = await safe(project);
+    return [...terms].filter(([, t]) => t.feed && t.cwd === cwd).map(([id, t]) => ({ id, slot: t.slot, ...t.feed.state() }));
+  },
+
   async killTerm({ id }) {
     terms.get(id)?.proc.kill();
     terms.delete(id);
@@ -428,6 +434,7 @@ const server = http.createServer((req, res) => {
 // Ils survivent à la déconnexion : si l'iPad se verrouille, Claude continue de travailler.
 const terms = new Map();
 const HISTORY = 400_000;
+const MAX_CHATS = 6; // par projet : chacun est un Claude Code complet
 
 function termEnv() {
   const env = { ...process.env, TERM: 'xterm-256color', COLORTERM: 'truecolor', LANG: process.env.LANG || 'fr_FR.UTF-8' };
@@ -437,17 +444,17 @@ function termEnv() {
   return env;
 }
 
-function openTerm(id, kind, cwd, cols, rows, login) {
+function openTerm(id, kind, cwd, cols, rows, { login, slot, resume }) {
   const shell = process.env.SHELL || '/bin/bash';
   const env = termEnv();
   // Le panneau Claude passe toujours par la connexion de l'abonnement, jamais par une clé API.
   if (kind === 'claude') { delete env.ANTHROPIC_API_KEY; delete env.ANTHROPIC_AUTH_TOKEN; }
   // Quitter Claude laisse un shell ouvert. Le signal 777 prévient l'interface, pour qu'un message
   // destiné à Claude ne soit jamais exécuté comme une commande.
-  const term = { history: '', clients: new Set(), login };
+  const term = { history: '', clients: new Set(), login, slot, cwd };
   const send = (m) => { for (const ws of term.clients) ws.send(JSON.stringify(m)); };
   if (kind === 'claude') term.feed = feeds.open(cwd, (feed) => send({ feed }));
-  const args = kind === 'claude' ? ['-l', '-i', '-c', `${login ? 'BROWSER=/usr/bin/true claude auth login; ' : ''}claude --settings '${term.feed.settings}'; printf '\\033]777;naticod-fin\\007'; exec "${shell}" -l -i`] : ['-l'];
+  const args = kind === 'claude' ? ['-l', '-i', '-c', `${login ? 'BROWSER=/usr/bin/true claude auth login; ' : ''}claude --settings '${term.feed.settings}'${resume ? ` --resume ${resume}` : ''}; printf '\\033]777;naticod-fin\\007'; exec "${shell}" -l -i`] : ['-l'];
   let proc;
   try { proc = pty.spawn(shell, args, { name: 'xterm-256color', cwd, cols, rows, env }); } catch (e) { term.feed?.close(); throw e; }
   term.proc = proc;
@@ -500,11 +507,14 @@ server.on('upgrade', async (req, socket, head) => {
       const cols = clamp(url.searchParams.get('cols'), 10, 400, 80);
       const rows = clamp(url.searchParams.get('rows'), 4, 200, 24);
       const kind = url.searchParams.get('kind') === 'claude' ? 'claude' : 'shell';
-      const id = `${kind}:${cwd}`;
+      const slot = /^[a-z0-9]{1,12}$/.exec(url.searchParams.get('chat'))?.[0] || 'a';
+      const resume = UUID.exec(url.searchParams.get('resume'))?.[0];
+      const id = kind === 'claude' ? `claude:${slot}:${cwd}` : `shell:${cwd}`;
       let term = terms.get(id);
       const reused = Boolean(term);
       try {
-        term ||= openTerm(id, kind, cwd, cols, rows, kind === 'claude' && url.searchParams.has('login'));
+        if (!term && kind === 'claude' && [...terms.values()].filter((t) => t.feed && t.cwd === cwd).length >= MAX_CHATS) throw new Error('trop de conversations ouvertes');
+        term ||= openTerm(id, kind, cwd, cols, rows, { login: kind === 'claude' && url.searchParams.has('login'), slot, resume });
       } catch (e) {
         console.error(e);
         ws.send(JSON.stringify({ data: `Impossible d'ouvrir le terminal : ${e.message}\r\n` }));

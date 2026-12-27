@@ -212,3 +212,11 @@ body:has(#intro) dialog{visibility:hidden}body:has(#intro) dialog::backdrop{disp
 
 /* Coupure */
 #lost{flex:none;padding:9px 16px;background:#3a1f22;border-bottom:1px solid #6b3338;color:#f0d4d4}#lost b{color:#fff}
+
+/* Conversations ouvertes */
+#chats{flex:none;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:5px 8px;background:var(--side);border-bottom:1px solid var(--line)}
+.chat-tab{display:flex;align-items:center;flex:0 1 190px;min-width:112px;border-radius:8px;color:var(--dim)}.chat-tab.on{background:var(--sel);color:var(--strong)}
+#chats button{min-height:32px;background:none}.chat-name{display:flex;align-items:center;gap:7px;flex:1;min-width:0;padding:0 0 0 10px;text-align:left}.chat-name span{overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+.chat-name i{display:none;width:7px;height:7px;border-radius:50%;flex:none;background:var(--accent)}.chat-tab:is(.busy,.asking,.finished) i{display:block}.chat-tab.busy i{animation:pulse 1.4s infinite}.chat-tab.finished i{background:#4fae5c}.chat-tab.asking i{box-shadow:0 0 0 3px #ed821144}
+.chat-tab .x{flex:none;width:32px;padding:0;display:grid;place-items:center}.chat-tab .x svg{width:11px;height:11px}
+@media (pointer:coarse){#chats button{min-height:36px}}

@@ -313,6 +313,7 @@ export function createChat({ toast, open, highlight, send, resume, onState }) {
     get busy() { return busy; },
     get ready() { return ready; },
     get asking() { return asks.size > 0; },
+    get empty() { return !list.children.length && !waiting.length && !busy; },
     get waiting() { return waiting.length > 0; },
     history() { if ($('history').hidden) send({ t: 'history' }); else $('history').hidden = true; },
   };

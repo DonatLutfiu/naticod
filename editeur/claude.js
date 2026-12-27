@@ -7,7 +7,7 @@ import crypto from 'node:crypto';
 
 const KEEP = 300; // éléments gardés à l'écran
 const EVENTS = ['UserPromptSubmit', 'MessageDisplay', 'PostToolUse', 'PostToolUseFailure', 'PermissionRequest', 'Notification', 'Interrupt', 'Stop', 'StopFailure', 'SessionEnd'];
-const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+export const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const cut = (s, n) => (s.length > n ? `${s.slice(0, n)}\n… (${s.length - n} caractères masqués)` : s);
 const blocks = (c) => (typeof c === 'string' ? [{ type: 'text', text: c }] : Array.isArray(c) ? c : []);
 // « /model » et « /effort » répondent en anglais : on en tire le réglage et une phrase courte.
@@ -125,6 +125,8 @@ export function createFeeds({ root, home, host, port }) {
       if (media.size > 40) media.delete(media.keys().next().value);
       return `/media/${id}/${mediaCount}`;
     };
+    let title = '';
+    let firstSaid = '';
     let live = { id: null, text: '' };
     let reading = null;
     let again = false;
@@ -156,6 +158,7 @@ export function createFeeds({ root, home, host, port }) {
       offset = 0;
       rest = Buffer.alloc(0);
       items = [];
+      title = firstSaid = '';
       media.clear();
       live = { id: null, text: '' };
       emit(snapshot());
@@ -186,9 +189,11 @@ export function createFeeds({ root, home, host, port }) {
             if (!line) continue;
             try {
               const d = JSON.parse(line);
+              title = d.customTitle || d.aiTitle || title;
               const found = toItems(cwd, d, keep);
               // Les réglages d'une ancienne conversation relue ne comptent plus.
               for (const i of found) if (i.set && Date.parse(d.timestamp) >= since) adopt(i.set);
+              firstSaid ||= found.find((i) => i.t === 'user' && i.text)?.text || '';
               fresh.push(...found);
             } catch { /* ligne illisible : on passe */ }
           }
@@ -293,6 +298,7 @@ export function createFeeds({ root, home, host, port }) {
 
     const feed = {
       id, media, settings, snapshot, event,
+      state: () => ({ title: strip(title || firstSaid).slice(0, 80), session: file ? path.basename(file, '.jsonl') : '', busy, asking: asks.size > 0 }),
       async receive(m, reply) {
         if (m?.t === 'answer') answer(m);
         if (m?.t === 'history') reply({ t: 'history', list: await history() });

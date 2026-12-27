@@ -126,6 +126,8 @@ const EN = {
   'Mot de passe oublié ?': 'Forgot your password?',
   'Tape': 'Run',
   'sur ta machine pour en créer un nouveau.': 'on your machine to create a new one.',
+  // Conversations
+  'Conversations ouvertes': 'Open conversations', 'Fermer {0}': 'Close {0}', 'Cette conversation est déjà nouvelle.': 'This conversation is already new.', 'Ferme d’abord une conversation : {0} sont déjà ouvertes.': 'Close a conversation first: {0} are already open.', 'Fermer cette conversation ?': 'Close this conversation?', 'Claude y travaille encore : il s’arrêtera. Tu la retrouveras dans les conversations passées.': 'Claude is still working in it and will stop. You’ll find it in past conversations.',
   // Coupure
   'Ta machine est déconnectée.': 'Your machine is disconnected.', 'Vérifie qu’elle est allumée et que Tailscale est actif. Naticod réessaie tout seul.': 'Check that it’s on and that Tailscale is active. Naticod keeps trying.', 'Connexion rétablie': 'Back online',
   // Écran d'accueil
