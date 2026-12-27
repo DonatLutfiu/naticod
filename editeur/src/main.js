@@ -797,7 +797,7 @@ function setTerm(on, focus = false) {
   if (on && focus) $('app').classList.add('on-shell');
   if (on && project !== null) { ensureTerm('shell'); fitTerms(); if (focus) terms.shell.term.focus(); }
   if (!on) $('app').classList.remove('on-shell');
-  if (!on && inTerm === 'shell') { inTerm = null; drawKeys(); }
+  if (!on) { terms.shell?.term.blur(); drawKeys(); }
 }
 $('toggle-chat').onclick = () => { if (panel === 'claude') setPanel(null); else openClaude(); };
 $('toggle-preview').onclick = () => setPanel(panel === 'preview' ? null : 'preview');
@@ -1339,6 +1339,7 @@ function drawStatus() {
 
 /* ---------- Barre de touches ---------- */
 
+let inCode = false; // on écrit dans le code
 let inTerm = null; // terminal qui a le clavier : 'claude', 'shell' ou aucun
 const EDIT_KEYS = [
   ['⇥', () => indentMore(view), tr('Indenter')], ...['{}', '()', '[]', '<>', '""', "''", '``'].map((p) => [p, () => pair(p)]),
@@ -1362,9 +1363,11 @@ function pair(p) {
 }
 
 function drawKeys() {
+  // Un panneau fermé ne garde jamais ses touches, même si l'iPad lui laisse le clavier.
+  if ((inTerm === 'shell' && !termOpen) || (inTerm === 'claude' && panel !== 'claude')) inTerm = null;
   const s = inTerm && terms[inTerm];
   // Dans le chat, ces touches partiraient dans le terminal caché.
-  $('keys').hidden = inTerm === 'claude' && talkView === 'chat' ? true : !s && (!current || Boolean(current.kind));
+  $('keys').hidden = inTerm === 'claude' && talkView === 'chat' ? true : !s && (!inCode || !current || Boolean(current.kind));
   const keys = s
     ? TERM_KEYS.map(([label, seq, title]) => [label, () => {
       const arrow = /^[ABCD]$/.test(seq);
@@ -1381,7 +1384,18 @@ function drawKeys() {
 $('keys').addEventListener('mousedown', (e) => e.preventDefault());
 document.addEventListener('focusin', (e) => {
   const now = $('claude-pane').contains(e.target) ? 'claude' : $('shell').contains(e.target) ? 'shell' : $('editor-zone').contains(e.target) ? null : inTerm;
-  if (now !== inTerm) { inTerm = now; drawKeys(); }
+  // La sortie du code est traitée plus bas, avec un délai.
+  const code = inCode || $('editor-zone').contains(e.target);
+  if (now !== inTerm || code !== inCode) { inTerm = now; inCode = code; drawKeys(); }
+});
+$('editor-zone').addEventListener('focusout', (e) => {
+  if ($('editor-zone').contains(e.relatedTarget)) return;
+  // Un peu plus tard : retirer la barre tout de suite décalerait le bouton qu'on est en train de toucher.
+  setTimeout(() => {
+    if (!inCode || $('editor-zone').contains(document.activeElement)) return;
+    inCode = false;
+    drawKeys();
+  }, 300);
 });
 
 /* ---------- Clavier virtuel et synchronisation ---------- */
@@ -1432,6 +1446,30 @@ document.addEventListener('visibilitychange', () => {
   sync();
   for (const s of Object.values(terms)) if (!s.ended && s.ws?.readyState !== 1) connect(s);
 });
+
+/* ---------- Coupure ---------- */
+
+// Garde de quoi afficher un message à l'ouverture, même machine éteinte.
+navigator.serviceWorker?.register('/sw.js').catch(() => {});
+
+let misses = 0;
+async function pulse() {
+  if (document.hidden || $('app').hidden) { misses = 0; return; }
+  const stop = new AbortController();
+  const late = setTimeout(() => stop.abort(), 4000);
+  try {
+    const res = await fetch('/icon.svg', { cache: 'no-store', signal: stop.signal });
+    misses = res.ok ? 0 : misses + 1;
+  } catch { misses++; } finally { clearTimeout(late); }
+  // Un seul raté peut venir du réveil de l'iPad : on attend le deuxième.
+  const lost = misses > 1;
+  if (misses === 1 || lost === !$('lost').hidden) return;
+  $('lost').hidden = !lost;
+  if (lost) return;
+  toast(tr('Connexion rétablie'));
+  for (const s of Object.values(terms)) if (!s.ended && s.ws?.readyState !== 1) connect(s);
+}
+(async () => { for (;;) { await pulse(); await new Promise((done) => { setTimeout(done, misses ? 1000 : 3000); }); } })();
 
 /* ---------- Écran d'accueil ---------- */
 

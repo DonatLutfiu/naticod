@@ -209,3 +209,6 @@ body:has(#intro) dialog{visibility:hidden}body:has(#intro) dialog::backdrop{disp
 .short:not(.on-shell) :is(#bottom,#sash-h){display:none}
 .short.on-shell :is(#center>.bar,#editor-zone,#sash-h){display:none}.short.on-shell #bottom{flex:1 1 0}
 .short .head{height:38px}
+
+/* Coupure */
+#lost{flex:none;padding:9px 16px;background:#3a1f22;border-bottom:1px solid #6b3338;color:#f0d4d4}#lost b{color:#fff}

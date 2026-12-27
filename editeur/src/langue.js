@@ -126,6 +126,8 @@ const EN = {
   'Mot de passe oublié ?': 'Forgot your password?',
   'Tape': 'Run',
   'sur ta machine pour en créer un nouveau.': 'on your machine to create a new one.',
+  // Coupure
+  'Ta machine est déconnectée.': 'Your machine is disconnected.', 'Vérifie qu’elle est allumée et que Tailscale est actif. Naticod réessaie tout seul.': 'Check that it’s on and that Tailscale is active. Naticod keeps trying.', 'Connexion rétablie': 'Back online',
   // Écran d'accueil
   'Mets Naticod sur ton écran d’accueil': 'Add Naticod to your Home Screen', 'Il s’ouvrira en plein écran, comme une application.': 'It will open full screen, like an app.',
   'Touche': 'Tap', 'Partager': 'Share', 'dans la barre du navigateur. Si tu ne le vois pas, regarde dans le menu': 'in the browser bar. If you don’t see it, look in the menu', 'Choisis': 'Choose', 'Sur l’écran d’accueil': 'Add to Home Screen',
